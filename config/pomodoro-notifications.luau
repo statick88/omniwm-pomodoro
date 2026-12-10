@@ -75,6 +75,16 @@ local function nextPhase(timer)
     save(timer)
 end
 
+local function startPhase(phase)
+    local timer = load()
+    timer.phase = phase
+    timer.running = true
+    timer.endsAt = os.time() + DURATIONS[phase]
+    timer.pausedRemaining = DURATIONS[phase]
+    timer.lastUrgencySecond = nil
+    save(timer)
+end
+
 local function tickUrgency(timer, seconds)
     if timer.phase ~= "work" or seconds <= 0 or seconds > URGENCY_START then
         return
@@ -105,4 +115,16 @@ end)
 
 omniwm.command("pomodoro-skip", function()
     nextPhase(load())
+end, { fromWidgets = true })
+
+omniwm.command("pomodoro-start-work", function()
+    startPhase("work")
+end, { fromWidgets = true })
+
+omniwm.command("pomodoro-start-short-break", function()
+    startPhase("shortBreak")
+end, { fromWidgets = true })
+
+omniwm.command("pomodoro-start-long-break", function()
+    startPhase("longBreak")
 end, { fromWidgets = true })

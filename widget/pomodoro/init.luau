@@ -257,6 +257,45 @@ function popout(ctx)
                 ui.text{ text = "Reset phase", color = "secondaryForeground", size = 12 },
             },
         },
+        ui.row{
+            gap = 8,
+            ui.stack{
+                key = "pomodoro-start-work",
+                w = 76,
+                h = 30,
+                radius = 8,
+                fill = "accent",
+                cursor = "pointer",
+                onClick = function(_clickCtx, _event)
+                    omniwm.run("pomodoro-start-work")
+                end,
+                ui.text{ text = "Work", style = "bold", size = 11 },
+            },
+            ui.stack{
+                key = "pomodoro-start-short-break",
+                w = 76,
+                h = 30,
+                radius = 8,
+                fill = "secondaryForeground",
+                cursor = "pointer",
+                onClick = function(_clickCtx, _event)
+                    omniwm.run("pomodoro-start-short-break")
+                end,
+                ui.text{ text = "Short", style = "bold", size = 11 },
+            },
+            ui.stack{
+                key = "pomodoro-start-long-break",
+                w = 76,
+                h = 30,
+                radius = 8,
+                fill = "secondaryForeground",
+                cursor = "pointer",
+                onClick = function(_clickCtx, _event)
+                    omniwm.run("pomodoro-start-long-break")
+                end,
+                ui.text{ text = "Long", style = "bold", size = 11 },
+            },
+        },
         ui.stack{
             key = "pomodoro-reset-all",
             h = 30,

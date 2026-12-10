@@ -7,7 +7,7 @@ A native [OmniShell](https://omniwm.app/omnishell/guides/first-widget/) Pomodoro
 ## Features
 
 - Standard Pomodoro cycle: **25-minute work**, **5-minute short break**, and a **15-minute long break after every four work sessions**.
-- Start, pause, skip, reset the active phase, reset all, and add five minutes controls.
+- Start, pause, skip, immediately jump to work/short break/long break, reset the active phase, reset all, and add five minutes controls.
 - Timer state saved through OmniShell durable storage, surviving widget reloads and OmniWM restarts.
 - Native macOS notifications at the end of a work session or break.
 - Progressive work-session urgency: a `Tink` tick every 5 seconds from 5:00 through 1:01; during the final minute it adds a visual pulse and ticks every second. A `Glass` alarm plays when work completes.
@@ -30,7 +30,7 @@ The installer deliberately refuses to overwrite an existing `pomodoro` widget.
 
 ### Enable completion notifications and sounds
 
-OmniShell widget callbacks cannot schedule automatic effects or invoke privileged commands. The OmniWM configuration owns the every-second controller and uses the supported `fromWidgets = true` bridge only for the Skip control.
+OmniShell widget callbacks cannot schedule automatic effects or invoke privileged commands. The OmniWM configuration owns the every-second controller and exposes the supported `fromWidgets = true` bridge for Skip and the three immediate phase-jump controls.
 
 1. Open `~/.config/omniwm/init.luau` (create it if it does not exist).
 2. Copy the contents of [`config/pomodoro-notifications.luau`](config/pomodoro-notifications.luau) into that file.
@@ -52,6 +52,7 @@ The configuration controller reads the widget’s `pomodoro.v1` durable state on
 | Click the bar timer | Open the control panel |
 | Start / Pause | Begin or pause the active phase |
 | Skip | End the active phase and move to the next one |
+| Work / Short / Long | Immediately begin the selected phase without changing the completed-session count |
 | +5 min | Add five minutes to the active phase, whether running or paused |
 | Reset phase | Reset only the active work or break phase |
 | Reset all | Return to a fresh 25-minute work session and retain the session count |

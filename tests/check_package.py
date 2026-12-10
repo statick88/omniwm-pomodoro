@@ -47,8 +47,8 @@ def main() -> None:
             "phase normalization must retain a phase string, not a boolean")
     require("omniwm.after(" not in source,
             "the widget must never schedule automatic effects")
-    require(source.count("omniwm.run(") == 2,
-            "the widget may invoke only the authorized skip command from Skip or expired Pause")
+    require(source.count("omniwm.run(") == 5,
+            "the widget may invoke only explicitly authorized phase commands")
     require('if seconds == 0 then\n            omniwm.run("pomodoro-skip")\n            return' in source,
             "pausing an expired session must advance it through the authorized controller")
     for forbidden in (
@@ -72,6 +72,9 @@ def main() -> None:
             "the popup must offer a five-minute extension")
     require('text = "Reset phase"' in source and 'text = "+5 min"' in source,
             "the phase controls must be exposed in the popup")
+    for phase_command in ("pomodoro-start-work", "pomodoro-start-short-break", "pomodoro-start-long-break"):
+        require(f'omniwm.run("{phase_command}")' in source,
+                "each manual phase jump must use an authorized configuration command")
     require('"FINAL FIVE MINUTES"' not in source,
             "the widget must not show a five-minute ECG visual")
 
@@ -83,6 +86,7 @@ def main() -> None:
         "function tickUrgency(timer, seconds)",
         "function nextPhase(timer)",
         'omniwm.command("pomodoro-skip"',
+        "function startPhase(phase)",
         "URGENCY_START = 5 * 60",
         "FINAL_MINUTE = 60",
     ):
@@ -93,13 +97,15 @@ def main() -> None:
             "urgency ticks must be de-duplicated across configuration callbacks")
     require("timer.phase ~= \"work\" or seconds <= 0 or seconds > URGENCY_START" in commands,
             "urgency ticks must be limited to active work-session urgency")
-    require(commands.count("omniwm.command(") == 1,
-            "only the widget-authorized skip command should be registered")
+    require(commands.count("omniwm.command(") == 4,
+            "skip and all three manual phase jumps must be registered")
     command_lines = [line for line in commands.splitlines() if not line.lstrip().startswith("--")]
-    require(sum("fromWidgets = true" in line for line in command_lines) == 1,
-            "only skip must explicitly allow widget calls")
+    require(sum("fromWidgets = true" in line for line in command_lines) == 4,
+            "skip and each manual phase jump must explicitly allow widget calls")
+    require("timer.running = true" in commands and "timer.endsAt = os.time() + DURATIONS[phase]" in commands,
+            "manual phase jumps must immediately start a full selected phase")
     require(commands.count("omniwm.notify(") == 2,
-            "both phase transitions must produce a macOS notification")
+            "both automatic phase transitions must produce a macOS notification")
     require("os.execute" not in commands,
             "configuration must use OmniWM's direct launch API, never a shell")
     require('omniwm.launch({ "/usr/bin/afplay", "/System/Library/Sounds/Tink.aiff" })' in commands,
