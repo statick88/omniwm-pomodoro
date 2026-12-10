@@ -17,7 +17,7 @@ S7. "los ultimos 5 min deben empezar con un tic, tic, tic y como un contador de 
 - T1 — S1,S4 — Research OmniShell widget APIs and define the widget architecture — evidence: OmniWM 0.9.0 API review complete
 - T2 — S1,S2,S4 — Implement timer state, controls, macOS notification bridge, and visual branding — commit: `28a020a`
 - T3 — S3 — Write installation documentation, validate, and publish to GitHub — commit: `c0eeea8`
-- T4 — S6,S7 — Adjust progressive urgency: remove the five-minute ECG visual; retain five-second ticks and apply visual pulse plus one-second ticks in the final minute — commit: pending
+- T4 — S6,S7 — Adjust progressive urgency: remove the five-minute ECG visual; retain five-second ticks and apply visual pulse plus one-second ticks in the final minute — commit: `7af8bee`
 - T5 — S5 — Replace the brand asset with the user-selected, attributed Flaticon asset — blocked: waiting for the user-downloaded source file
 
 ## Log
@@ -33,3 +33,5 @@ L8. quiero un icono de color y llamativo, algo asi https://www.flaticon.com/free
 L9. Decisión del usuario: usar el icono Fruit 15625362 de Flaticon con atribución, una vez que entregue el archivo descargado; aplicar cadencia progresiva: ECG desde 5:00, tic cada 5 s, tic cada segundo durante el último minuto y alarma final.
 L10. Validación: pruebas estructurales, instalador en sandbox y diagnóstico de OmniWM pasaron. Revisión nativa aprobada (lineage `review-adc682a5a32d2c36`); dejó una advertencia informativa sobre que las pruebas son inspecciones estructurales y no ejecutan los límites temporales de Luau.
 L11. este no me agrada, quitalo,  - Desde 5:00: indicador ECG visual, pero esto si:  - Desde 1:00: pulso visual más intenso y tic cada segundo, si y solo si los ultimos  tic cada 5 s.
+L12. Corrección de ejecución: OmniShell rechazó `omniwm.run` durante renderizado y callbacks de `omniwm.after`. El controlador de tics, transiciones y sonido se movió a un temporizador de `~/.config/omniwm/init.luau`, que tiene autoridad documentada para ejecutar efectos y leer/escribir el estado durable compartido.
+L13. Validación: el widget recargado figura como `loaded` en `omniwmctl query shell-widgets`; las pruebas estructurales y del instalador pasan. La revisión nativa `review-9e07173b84f42a8d` fue aprobada, con advertencia informativa: la cadencia no está cubierta con una prueba ejecutable de timer/controlador.
