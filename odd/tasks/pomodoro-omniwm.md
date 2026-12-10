@@ -12,8 +12,8 @@ S4. "Widget nativo para OmniWM"
 ## Tasks
 
 - T1 — S1,S4 — Research OmniShell widget APIs and define the widget architecture — evidence: OmniWM 0.9.0 API review complete
-- T2 — S1,S2,S4 — Implement timer state, controls, macOS notification bridge, and visual branding — evidence: static package checks, sandbox installer, and OmniWM load state passed
-- T3 — S3 — Write installation documentation, validate, and publish to GitHub — commit: pending
+- T2 — S1,S2,S4 — Implement timer state, controls, macOS notification bridge, and visual branding — commit: `28a020a`
+- T3 — S3 — Write installation documentation, validate, and publish to GitHub — commit: `c0eeea8`
 
 ## Log
 
@@ -23,3 +23,4 @@ L3. Widget nativo para OmniWM
 L4. El usuario eligió notificaciones de macOS para el aviso sonoro si la integración disponible lo permite.
 L5. Investigación: OmniWM 0.9.0 permite que un widget invoque un comando configurado con `fromWidgets = true`; el comando puede usar `omniwm.notify(text)`. La API no permite seleccionar ni garantizar un sonido de notificación.
 L6. Validación: `python3 tests/check_package.py`, `bash -n install.sh`, `git diff --check` y el instalador en sandbox pasaron. El widget se instaló en `~/.config/omniwm/shell/widgets/pomodoro/` y `omniwmctl query shell-widgets` lo informó como `loaded`, sin problemas.
+L7. Publicación: repositorio público en `https://github.com/statick88/omniwm-pomodoro`, con la rama predeterminada `feature/omniwm-pomodoro`.
