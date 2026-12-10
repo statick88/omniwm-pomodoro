@@ -27,7 +27,7 @@ S13. "tengo recet phase y reset all (diferencia)"
 - T5 — S5 — Replace the brand asset with the user-selected, attributed Flaticon asset — blocked: waiting for the user-downloaded source file
 - T6 — S8 — Adopt selected SketchyBar reference patterns: distinct long-break state, compact break emphasis, reset current phase, and add five minutes — route: inline — commit: `9d916d7`
 - T7 — S9,S10 — Add immediate manual jumps to work, short break, and long break without incrementing completed sessions — route: inline — commit: `6ae70bf`
-- T8 — S11,S12 — Repair all configuration commands invoked from widget buttons — route: inline — commit: pending
+- T8 — S11,S12 — Repair all configuration commands invoked from widget buttons — route: inline — commit: `e287661`
 
 ## Log
 
@@ -53,4 +53,4 @@ L19. el boton skyp no funciona
 L20. y los botones work short y long tampoco
 L21. tengo recet phase y reset all (diferencia)
 L22. Primera corrección de S11-S12: Skip, Work, Short y Long usaron cadenas de acción directas. La validación manual informó que seguían sin funcionar.
-L23. Diagnóstico: las cadenas de acción se resuelven como acciones de OmniShell; los comandos de configuración `fromWidgets` requieren `omniwm.invokeFlexCommand("<nombre exacto>")` dentro del manejador de clic. Se sustituyeron los cuatro manejadores y el widget volvió a cargar como `loaded` sin problemas de shell. Pendiente: verificación manual de los clics nativos.
+L23. Diagnóstico: las cadenas de acción se resuelven como acciones de OmniShell; los comandos de configuración `fromWidgets` requieren `omniwm.invokeFlexCommand("<nombre exacto>")` dentro del manejador de clic. Se sustituyeron los cuatro manejadores y el widget volvió a cargar como `loaded` sin problemas de shell. Revisión nativa `review-7666e106ad081b82` aprobada. Pendiente: verificación manual de los clics nativos.
