@@ -8,12 +8,17 @@ S1. "crea una aplicacion pomodoro que permita tener sesiones de trabajo"
 S2. "incluye sonidos, imagen de marca"
 S3. "sube a github y cuando este lista dame el link para instalarla"
 S4. "Widget nativo para OmniWM"
+S5. "quiero un icono de color y llamativo, algo asi https://www.flaticon.com/free-icon/fruit_15625362?related_id=15625362"
+S6. "cuando estamos a 1 minuto de terminar los 25 min de trabajo debe empezar a resaltar, parpadear o algo por el estilo"
+S7. "los ultimos 5 min deben empezar con un tic, tic, tic y como un contador de signos vitales, y finaliza con el sonido final"
 
 ## Tasks
 
 - T1 — S1,S4 — Research OmniShell widget APIs and define the widget architecture — evidence: OmniWM 0.9.0 API review complete
 - T2 — S1,S2,S4 — Implement timer state, controls, macOS notification bridge, and visual branding — commit: `28a020a`
 - T3 — S3 — Write installation documentation, validate, and publish to GitHub — commit: `c0eeea8`
+- T4 — S6,S7 — Add the progressive visual urgency and local sound bridge — commit: pending
+- T5 — S5 — Replace the brand asset with the user-selected, attributed Flaticon asset — blocked: waiting for the user-downloaded source file
 
 ## Log
 
@@ -24,3 +29,5 @@ L4. El usuario eligió notificaciones de macOS para el aviso sonoro si la integr
 L5. Investigación: OmniWM 0.9.0 permite que un widget invoque un comando configurado con `fromWidgets = true`; el comando puede usar `omniwm.notify(text)`. La API no permite seleccionar ni garantizar un sonido de notificación.
 L6. Validación: `python3 tests/check_package.py`, `bash -n install.sh`, `git diff --check` y el instalador en sandbox pasaron. El widget se instaló en `~/.config/omniwm/shell/widgets/pomodoro/` y `omniwmctl query shell-widgets` lo informó como `loaded`, sin problemas.
 L7. Publicación: repositorio público en `https://github.com/statick88/omniwm-pomodoro`, con la rama predeterminada `feature/omniwm-pomodoro`.
+L8. quiero un icono de color y llamativo, algo asi https://www.flaticon.com/free-icon/fruit_15625362?related_id=15625362, y empecemos con efectos, cuando estamos a 1 minuto de terminar los 25 min de trabajo debe empezar a resaltar, parpadear o algo por el estilo, y los ultimos 5 min deben empezar con un tic, tic, tic y como un contador de signos vitales, y finaliza con el sonido final
+L9. Decisión del usuario: usar el icono Fruit 15625362 de Flaticon con atribución, una vez que entregue el archivo descargado; aplicar cadencia progresiva: ECG desde 5:00, tic cada 5 s, tic cada segundo durante el último minuto y alarma final.

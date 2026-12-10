@@ -2,6 +2,8 @@ interval = 1
 
 local STORE_KEY = "pomodoro.v1"
 local DURATIONS = { work = 25 * 60, shortBreak = 5 * 60, longBreak = 15 * 60 }
+local URGENCY_START = 5 * 60
+local FINAL_MINUTE = 60
 local logo = omniwm.asset("@self/vermilion-focus.png")
 
 local function defaultTimer()
@@ -11,6 +13,7 @@ local function defaultTimer()
         endsAt = 0,
         pausedRemaining = DURATIONS.work,
         sessions = 0,
+        lastUrgencySecond = nil,
     }
 end
 
@@ -31,6 +34,7 @@ local function normalize(timer)
         endsAt = tonumber(timer.endsAt) or 0,
         pausedRemaining = math.max(0, remaining),
         sessions = math.max(0, math.floor(tonumber(timer.sessions) or 0)),
+        lastUrgencySecond = tonumber(timer.lastUrgencySecond),
     }
 end
 
@@ -77,6 +81,30 @@ local function remaining(timer, now)
     return timer.pausedRemaining
 end
 
+local function isUrgentWork(timer, seconds)
+    return timer.phase == "work" and timer.running and seconds > 0 and seconds <= URGENCY_START
+end
+
+local function urgencyWave(seconds)
+    if seconds <= FINAL_MINUTE and seconds % 2 == 0 then
+        return "▁▂▁▇▁▂▁"
+    end
+    return "▁▂▁▆▁▂▁"
+end
+
+local function tickUrgency(timer, seconds)
+    if not isUrgentWork(timer, seconds) then
+        return
+    end
+
+    local cadence = seconds <= FINAL_MINUTE and 1 or 5
+    if seconds % cadence == 0 and timer.lastUrgencySecond ~= seconds then
+        timer.lastUrgencySecond = seconds
+        omniwm.run("pomodoro-urgency-tick")
+        save(timer)
+    end
+end
+
 local function nextPhase(timer)
     if timer.phase == "work" then
         timer.sessions = timer.sessions + 1
@@ -94,6 +122,7 @@ local function nextPhase(timer)
     timer.running = false
     timer.endsAt = 0
     timer.pausedRemaining = durationFor(timer.phase)
+    timer.lastUrgencySecond = nil
     save(timer)
 end
 
@@ -134,6 +163,8 @@ function render(ctx)
     local timer = load()
     synchronize(timer, ctx.data.seconds)
     local seconds = remaining(timer, ctx.data.seconds)
+    tickUrgency(timer, seconds)
+    local urgent = isUrgentWork(timer, seconds)
 
     return ui.row{
         key = "pomodoro-bar",
@@ -145,6 +176,7 @@ function render(ctx)
         cursor = "pointer",
         onClick = ui.popout,
         ui.symbol{ name = iconFor(timer.phase), color = "accent", size = 14 },
+        ui.text{ text = urgent and urgencyWave(seconds) or "", color = seconds <= FINAL_MINUTE and "accent" or "secondaryForeground", size = 10 },
         ui.text{ text = formatSeconds(seconds), style = "bold", reserve = "00:00" },
     }
 end
@@ -155,6 +187,7 @@ function popout(ctx)
     local seconds = remaining(timer, ctx.data.seconds)
     local total = durationFor(timer.phase)
     local progress = math.max(0, math.min(1, 1 - seconds / total))
+    local urgent = isUrgentWork(timer, seconds)
     local action = timer.running and "Pause" or "Start"
 
     return ui.column{
@@ -175,6 +208,12 @@ function popout(ctx)
             },
         },
         ui.text{ text = formatSeconds(seconds), style = "bold", size = 44 },
+        ui.text{
+            text = urgent and ("ECG  " .. urgencyWave(seconds) .. (seconds <= FINAL_MINUTE and "  FINAL MINUTE" or "  FINAL FIVE MINUTES")) or "",
+            color = seconds <= FINAL_MINUTE and "accent" or "secondaryForeground",
+            style = "bold",
+            size = 12,
+        },
         ui.box{ h = 8, radius = 4, fill = "secondaryForeground", w = 248,
             ui.box{ h = 8, radius = 4, fill = "accent", w = math.max(4, math.floor(248 * progress)) },
         },

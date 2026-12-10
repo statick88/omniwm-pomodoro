@@ -19,4 +19,4 @@ fi
 mkdir -p "$widget_root"
 cp -R "$source_dir" "$target"
 printf 'Installed the Pomodoro widget at %s\n' "$target"
-printf 'Next: copy config/pomodoro-notifications.luau into ~/.config/omniwm/init.luau, then add “pomodoro” in Settings > Styles & Widgets > Bar.\n'
+printf 'Next: copy config/pomodoro-notifications.luau into ~/.config/omniwm/init.luau to enable notifications and urgency sounds, then add “pomodoro” in Settings > Styles & Widgets > Bar.\n'
