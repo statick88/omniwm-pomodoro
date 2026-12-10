@@ -6,6 +6,11 @@ target="${widget_root}/pomodoro"
 source_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/widget/pomodoro"
 
 if [[ -e "$target" ]]; then
+  if diff -qr "$source_dir" "$target" >/dev/null; then
+    printf 'Pomodoro is already installed and matches this release: %s\n' "$target"
+    exit 0
+  fi
+
   printf 'Refusing to overwrite existing widget: %s\n' "$target" >&2
   printf 'Back it up or remove it, then run this installer again.\n' >&2
   exit 1
