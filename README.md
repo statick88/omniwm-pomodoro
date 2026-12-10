@@ -20,7 +20,7 @@ A native [OmniShell](https://omniwm.app/omnishell/guides/first-widget/) Pomodoro
 ## Install
 
 ```bash
-git clone https://github.com/YOUR_GITHUB_USERNAME/omniwm-pomodoro.git
+git clone https://github.com/statick88/omniwm-pomodoro.git
 cd omniwm-pomodoro
 ./install.sh
 ```
