@@ -12,6 +12,8 @@ S5. "quiero un icono de color y llamativo, algo asi https://www.flaticon.com/fre
 S6. "este no me agrada, quitalo,  - Desde 5:00: indicador ECG visual, pero esto si:  - Desde 1:00: pulso visual más intenso y tic cada segundo, si y solo si los ultimos  tic cada 5 s."
 S7. "los ultimos 5 min deben empezar con un tic, tic, tic y como un contador de signos vitales, y finaliza con el sonido final"
 S8. "procede con los cambios"
+S9. "debo poder adelantar un descanso corto/largo y/o dependiendo adelantar trabajo (esto por el tema de imprevistos)"
+S10. "Comenzar de inmediato"
 
 ## Tasks
 
@@ -21,6 +23,7 @@ S8. "procede con los cambios"
 - T4 — S6,S7 — Adjust progressive urgency: remove the five-minute ECG visual; retain five-second ticks and apply visual pulse plus one-second ticks in the final minute — commit: `7af8bee`
 - T5 — S5 — Replace the brand asset with the user-selected, attributed Flaticon asset — blocked: waiting for the user-downloaded source file
 - T6 — S8 — Adopt selected SketchyBar reference patterns: distinct long-break state, compact break emphasis, reset current phase, and add five minutes — route: inline — commit: `9d916d7`
+- T7 — S9,S10 — Add immediate manual jumps to work, short break, and long break without incrementing completed sessions — route: inline — commit: `6ae70bf`
 
 ## Log
 
@@ -39,3 +42,6 @@ L12. Corrección de ejecución: OmniShell rechazó `omniwm.run` durante renderiz
 L13. Validación: el widget recargado figura como `loaded` en `omniwmctl query shell-widgets`; las pruebas estructurales y del instalador pasan. La revisión nativa `review-9e07173b84f42a8d` fue aprobada, con advertencia informativa: la cadencia no está cubierta con una prueba ejecutable de timer/controlador.
 L14. procede con los cambios
 L15. Implementación de S8: el widget ahora diferencia descanso largo con `bed.double.fill`, muestra una etiqueta compacta `BREAK` o `LONG` en la barra, permite sumar cinco minutos, reiniciar la fase actual y reiniciar todas las fases. Validación estructural, del instalador y recarga de OmniWM pasaron; revisión nativa `review-d72a0d8e2c27b9f5` aprobada. La revisión dejó como seguimiento informativo que las pruebas de controles siguen siendo estructurales, no ejecutables contra el runtime de Luau.
+L16. debo poder adelantar un descanso corto/largo y/o dependiendo adelantar trabajo (esto por el tema de imprevistos)
+L17. Comenzar de inmediato
+L18. Implementación de S9-S10: los controles Work, Short y Long delegan a comandos configurados de OmniWM. Cada salto inicia inmediatamente la duración completa elegida y no modifica `sessions`. Validación estructural, del instalador y recarga de OmniWM pasaron; revisión nativa `review-e46eba21323ceefe` aprobada. Seguimiento informativo: la prueba automatizada confirma estructura, no ejecuta una transición de Luau que demuestre la conservación del contador.
