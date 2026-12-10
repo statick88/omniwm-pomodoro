@@ -38,7 +38,7 @@ def main() -> None:
         "function render(ctx)",
         "function popout(ctx)",
         "@self/vermilion-focus.png",
-        'omniwm.run("pomodoro-skip")',
+        'onClick = "pomodoro-skip"',
         "FINAL_MINUTE = 60",
     ):
         require(token in source, f"missing required widget integration: {token}")
@@ -47,10 +47,10 @@ def main() -> None:
             "phase normalization must retain a phase string, not a boolean")
     require("omniwm.after(" not in source,
             "the widget must never schedule automatic effects")
-    require(source.count("omniwm.run(") == 5,
-            "the widget may invoke only explicitly authorized phase commands")
-    require('if seconds == 0 then\n            omniwm.run("pomodoro-skip")\n            return' in source,
-            "pausing an expired session must advance it through the authorized controller")
+    require(source.count("omniwm.run(") == 0,
+            "widget commands must use direct click handlers, not OmniShell action dispatch")
+    require('if seconds == 0 then\n            return' in source,
+            "an expired session must remain owned by the configuration controller")
     for forbidden in (
         "function tickUrgency",
         "function nextPhase",
@@ -72,9 +72,9 @@ def main() -> None:
             "the popup must offer a five-minute extension")
     require('text = "Reset phase"' in source and 'text = "+5 min"' in source,
             "the phase controls must be exposed in the popup")
-    for phase_command in ("pomodoro-start-work", "pomodoro-start-short-break", "pomodoro-start-long-break"):
-        require(f'omniwm.run("{phase_command}")' in source,
-                "each manual phase jump must use an authorized configuration command")
+    for phase_command in ("pomodoro-skip", "pomodoro-start-work", "pomodoro-start-short-break", "pomodoro-start-long-break"):
+        require(f'onClick = "{phase_command}"' in source,
+                "each configuration command must be a direct widget click handler")
     require('"FINAL FIVE MINUTES"' not in source,
             "the widget must not show a five-minute ECG visual")
 

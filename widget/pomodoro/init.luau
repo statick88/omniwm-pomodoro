@@ -108,7 +108,6 @@ local function toggle(now)
     if timer.running then
         local seconds = remaining(timer, now)
         if seconds == 0 then
-            omniwm.run("pomodoro-skip")
             return
         end
         timer.pausedRemaining = seconds
@@ -225,9 +224,7 @@ function popout(ctx)
                 radius = 9,
                 fill = "secondaryForeground",
                 cursor = "pointer",
-                onClick = function(_clickCtx, _event)
-                    omniwm.run("pomodoro-skip")
-                end,
+                onClick = "pomodoro-skip",
                 ui.text{ text = "Skip", style = "bold" },
             },
         },
@@ -266,9 +263,7 @@ function popout(ctx)
                 radius = 8,
                 fill = "accent",
                 cursor = "pointer",
-                onClick = function(_clickCtx, _event)
-                    omniwm.run("pomodoro-start-work")
-                end,
+                onClick = "pomodoro-start-work",
                 ui.text{ text = "Work", style = "bold", size = 11 },
             },
             ui.stack{
@@ -278,9 +273,7 @@ function popout(ctx)
                 radius = 8,
                 fill = "secondaryForeground",
                 cursor = "pointer",
-                onClick = function(_clickCtx, _event)
-                    omniwm.run("pomodoro-start-short-break")
-                end,
+                onClick = "pomodoro-start-short-break",
                 ui.text{ text = "Short", style = "bold", size = 11 },
             },
             ui.stack{
@@ -290,9 +283,7 @@ function popout(ctx)
                 radius = 8,
                 fill = "secondaryForeground",
                 cursor = "pointer",
-                onClick = function(_clickCtx, _event)
-                    omniwm.run("pomodoro-start-long-break")
-                end,
+                onClick = "pomodoro-start-long-break",
                 ui.text{ text = "Long", style = "bold", size = 11 },
             },
         },

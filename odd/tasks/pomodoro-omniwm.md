@@ -14,6 +14,9 @@ S7. "los ultimos 5 min deben empezar con un tic, tic, tic y como un contador de 
 S8. "procede con los cambios"
 S9. "debo poder adelantar un descanso corto/largo y/o dependiendo adelantar trabajo (esto por el tema de imprevistos)"
 S10. "Comenzar de inmediato"
+S11. "el boton skyp no funciona"
+S12. "y los botones work short y long tampoco"
+S13. "tengo recet phase y reset all (diferencia)"
 
 ## Tasks
 
@@ -24,6 +27,7 @@ S10. "Comenzar de inmediato"
 - T5 — S5 — Replace the brand asset with the user-selected, attributed Flaticon asset — blocked: waiting for the user-downloaded source file
 - T6 — S8 — Adopt selected SketchyBar reference patterns: distinct long-break state, compact break emphasis, reset current phase, and add five minutes — route: inline — commit: `9d916d7`
 - T7 — S9,S10 — Add immediate manual jumps to work, short break, and long break without incrementing completed sessions — route: inline — commit: `6ae70bf`
+- T8 — S11,S12 — Repair all configuration commands invoked from widget buttons — route: inline — commit: pending
 
 ## Log
 
@@ -45,3 +49,6 @@ L15. Implementación de S8: el widget ahora diferencia descanso largo con `bed.d
 L16. debo poder adelantar un descanso corto/largo y/o dependiendo adelantar trabajo (esto por el tema de imprevistos)
 L17. Comenzar de inmediato
 L18. Implementación de S9-S10: los controles Work, Short y Long delegan a comandos configurados de OmniWM. Cada salto inicia inmediatamente la duración completa elegida y no modifica `sessions`. Validación estructural, del instalador y recarga de OmniWM pasaron; revisión nativa `review-e46eba21323ceefe` aprobada. Seguimiento informativo: la prueba automatizada confirma estructura, no ejecuta una transición de Luau que demuestre la conservación del contador.
+L19. el boton skyp no funciona
+L20. y los botones work short y long tampoco
+L21. tengo recet phase y reset all (diferencia)
