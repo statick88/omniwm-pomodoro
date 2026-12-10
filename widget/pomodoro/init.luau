@@ -2,7 +2,6 @@ interval = 1
 
 local STORE_KEY = "pomodoro.v1"
 local DURATIONS = { work = 25 * 60, shortBreak = 5 * 60, longBreak = 15 * 60 }
-local URGENCY_START = 5 * 60
 local FINAL_MINUTE = 60
 local logo = omniwm.asset("@self/vermilion-focus.png")
 
@@ -81,68 +80,33 @@ local function remaining(timer, now)
     return timer.pausedRemaining
 end
 
-local function isUrgentWork(timer, seconds)
-    return timer.phase == "work" and timer.running and seconds > 0 and seconds <= URGENCY_START
+local function isFinalMinute(timer, seconds)
+    return timer.phase == "work" and timer.running and seconds > 0 and seconds <= FINAL_MINUTE
 end
 
 local function urgencyWave(seconds)
-    if seconds <= FINAL_MINUTE and seconds % 2 == 0 then
+    if seconds % 2 == 0 then
         return "▁▂▁▇▁▂▁"
     end
     return "▁▂▁▆▁▂▁"
 end
 
-local function tickUrgency(timer, seconds)
-    if not isUrgentWork(timer, seconds) then
-        return
-    end
-
-    local cadence = seconds <= FINAL_MINUTE and 1 or 5
-    if seconds % cadence == 0 and timer.lastUrgencySecond ~= seconds then
-        timer.lastUrgencySecond = seconds
-        omniwm.run("pomodoro-urgency-tick")
-        save(timer)
-    end
-end
-
-local function nextPhase(timer)
-    if timer.phase == "work" then
-        timer.sessions = timer.sessions + 1
-        if timer.sessions % 4 == 0 then
-            timer.phase = "longBreak"
-        else
-            timer.phase = "shortBreak"
-        end
-        omniwm.run("pomodoro-work-finished")
-    else
-        timer.phase = "work"
-        omniwm.run("pomodoro-break-finished")
-    end
-
-    timer.running = false
-    timer.endsAt = 0
-    timer.pausedRemaining = durationFor(timer.phase)
-    timer.lastUrgencySecond = nil
-    save(timer)
-end
-
-local function synchronize(timer, now)
-    if timer.running and remaining(timer, now) == 0 then
-        nextPhase(timer)
-    end
-end
-
 local function toggle(now)
     local timer = load()
-    synchronize(timer, now)
 
     if timer.running then
-        timer.pausedRemaining = remaining(timer, now)
+        local seconds = remaining(timer, now)
+        if seconds == 0 then
+            omniwm.run("pomodoro-skip")
+            return
+        end
+        timer.pausedRemaining = seconds
         timer.running = false
         timer.endsAt = 0
     else
         timer.endsAt = now + timer.pausedRemaining
         timer.running = true
+        timer.lastUrgencySecond = nil
     end
 
     save(timer)
@@ -154,17 +118,10 @@ local function reset()
     save(timer)
 end
 
-local function skip()
-    local timer = load()
-    nextPhase(timer)
-end
-
 function render(ctx)
     local timer = load()
-    synchronize(timer, ctx.data.seconds)
     local seconds = remaining(timer, ctx.data.seconds)
-    tickUrgency(timer, seconds)
-    local urgent = isUrgentWork(timer, seconds)
+    local finalMinute = isFinalMinute(timer, seconds)
 
     return ui.row{
         key = "pomodoro-bar",
@@ -176,18 +133,17 @@ function render(ctx)
         cursor = "pointer",
         onClick = ui.popout,
         ui.symbol{ name = iconFor(timer.phase), color = "accent", size = 14 },
-        ui.text{ text = urgent and urgencyWave(seconds) or "", color = seconds <= FINAL_MINUTE and "accent" or "secondaryForeground", size = 10 },
+        ui.text{ text = finalMinute and urgencyWave(seconds) or "", color = "accent", size = 10 },
         ui.text{ text = formatSeconds(seconds), style = "bold", reserve = "00:00" },
     }
 end
 
 function popout(ctx)
     local timer = load()
-    synchronize(timer, ctx.data.seconds)
     local seconds = remaining(timer, ctx.data.seconds)
     local total = durationFor(timer.phase)
     local progress = math.max(0, math.min(1, 1 - seconds / total))
-    local urgent = isUrgentWork(timer, seconds)
+    local finalMinute = isFinalMinute(timer, seconds)
     local action = timer.running and "Pause" or "Start"
 
     return ui.column{
@@ -209,8 +165,8 @@ function popout(ctx)
         },
         ui.text{ text = formatSeconds(seconds), style = "bold", size = 44 },
         ui.text{
-            text = urgent and ("ECG  " .. urgencyWave(seconds) .. (seconds <= FINAL_MINUTE and "  FINAL MINUTE" or "  FINAL FIVE MINUTES")) or "",
-            color = seconds <= FINAL_MINUTE and "accent" or "secondaryForeground",
+            text = finalMinute and ("PULSE  " .. urgencyWave(seconds) .. "  FINAL MINUTE") or "",
+            color = "accent",
             style = "bold",
             size = 12,
         },
@@ -239,7 +195,7 @@ function popout(ctx)
                 fill = "secondaryForeground",
                 cursor = "pointer",
                 onClick = function(_clickCtx, _event)
-                    skip()
+                    omniwm.run("pomodoro-skip")
                 end,
                 ui.text{ text = "Skip", style = "bold" },
             },

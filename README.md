@@ -10,7 +10,7 @@ A native [OmniShell](https://omniwm.app/omnishell/guides/first-widget/) Pomodoro
 - Start, pause, skip, and reset controls.
 - Timer state saved through OmniShell durable storage, surviving widget reloads and OmniWM restarts.
 - Native macOS notifications at the end of a work session or break.
-- Progressive work-session urgency: an ECG-style indicator and a `Tink` tick every 5 seconds from 5:00 through 1:01, then a tick every second from 1:00 to completion; a `Glass` alarm plays when work completes.
+- Progressive work-session urgency: a `Tink` tick every 5 seconds from 5:00 through 1:01; during the final minute it adds a visual pulse and ticks every second. A `Glass` alarm plays when work completes.
 - A compact bar view and a branded popout panel.
 
 ## Requirements
@@ -30,13 +30,13 @@ The installer deliberately refuses to overwrite an existing `pomodoro` widget.
 
 ### Enable completion notifications and sounds
 
-OmniShell widgets are not allowed to invoke arbitrary shell commands. OmniWM provides the supported bridge: a command registered in its configuration with `fromWidgets = true`.
+OmniShell widget callbacks cannot schedule automatic effects or invoke privileged commands. The OmniWM configuration owns the every-second controller and uses the supported `fromWidgets = true` bridge only for the Skip control.
 
 1. Open `~/.config/omniwm/init.luau` (create it if it does not exist).
 2. Copy the contents of [`config/pomodoro-notifications.luau`](config/pomodoro-notifications.luau) into that file.
 3. Save the file. OmniWM reloads it automatically.
 
-The command bridge preserves the macOS notifications on completed work and break phases. It also uses macOS’s built-in `/usr/bin/afplay` to play `/System/Library/Sounds/Tink.aiff` for work-session urgency and `/System/Library/Sounds/Glass.aiff` when work completes. Ticks and the ECG-style indicator run only during an active work session: every 5 seconds from 5:00 through 1:01, then every second from 1:00 to completion. Breaks remain silent apart from their existing completion notification.
+The configuration controller reads the widget’s `pomodoro.v1` durable state once per second, performs phase transitions, and sends the macOS notifications. It uses macOS’s built-in `/usr/bin/afplay` to play `/System/Library/Sounds/Tink.aiff` for work-session urgency and `/System/Library/Sounds/Glass.aiff` when work completes. Ticks run only during an active work session: every 5 seconds from 5:00 through 1:01, then every second from 1:00 to completion. The visual pulse appears only during that final minute. Breaks remain silent apart from their completion notification.
 
 ### Add the widget to the bar
 

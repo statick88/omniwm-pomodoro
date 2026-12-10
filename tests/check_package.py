@@ -32,51 +32,76 @@ def main() -> None:
 
     for token in (
         "interval = 1",
+        'local STORE_KEY = "pomodoro.v1"',
         "omniwm.store.get(STORE_KEY)",
         "omniwm.store.set(STORE_KEY, timer)",
         "function render(ctx)",
         "function popout(ctx)",
-        "pomodoro-work-finished",
-        "pomodoro-break-finished",
-        "pomodoro-urgency-tick",
-        "URGENCY_START = 5 * 60",
-        "FINAL_MINUTE = 60",
-        "function tickUrgency(timer, seconds)",
         "@self/vermilion-focus.png",
+        'omniwm.run("pomodoro-skip")',
+        "FINAL_MINUTE = 60",
     ):
         require(token in source, f"missing required widget integration: {token}")
 
     require("timer.phase == \"shortBreak\" or" not in source,
             "phase normalization must retain a phase string, not a boolean")
-    require("return timer.phase == \"work\" and timer.running and seconds > 0 and seconds <= URGENCY_START" in source,
-            "urgency effects must be limited to an active work session")
-    require("local cadence = seconds <= FINAL_MINUTE and 1 or 5" in source,
+    require("omniwm.after(" not in source,
+            "the widget must never schedule automatic effects")
+    require(source.count("omniwm.run(") == 2,
+            "the widget may invoke only the authorized skip command from Skip or expired Pause")
+    require('if seconds == 0 then\n            omniwm.run("pomodoro-skip")\n            return' in source,
+            "pausing an expired session must advance it through the authorized controller")
+    for forbidden in (
+        "function tickUrgency",
+        "function nextPhase",
+        "pomodoro-work-finished",
+        "pomodoro-break-finished",
+        "pomodoro-urgency-tick",
+    ):
+        require(forbidden not in source,
+                f"automatic effect ownership must remain in configuration: {forbidden}")
+    require('return timer.phase == "work" and timer.running and seconds > 0 and seconds <= FINAL_MINUTE' in source,
+            "the visual pulse must be limited to the final minute of active work")
+    require('"FINAL FIVE MINUTES"' not in source,
+            "the widget must not show a five-minute ECG visual")
+
+    for token in (
+        'local STORE_KEY = "pomodoro.v1"',
+        "omniwm.timer({ everySeconds = 1 }",
+        "omniwm.store.get(STORE_KEY)",
+        "omniwm.store.set(STORE_KEY, timer)",
+        "function tickUrgency(timer, seconds)",
+        "function nextPhase(timer)",
+        'omniwm.command("pomodoro-skip"',
+        "URGENCY_START = 5 * 60",
+        "FINAL_MINUTE = 60",
+    ):
+        require(token in commands, f"missing required configuration controller: {token}")
+    require("local cadence = seconds <= FINAL_MINUTE and 1 or 5" in commands,
             "urgency must switch from five-second ticks to one-second ticks")
-    require("if seconds % cadence == 0 and timer.lastUrgencySecond ~= seconds then" in source,
-            "urgency ticks must be de-duplicated across repeated renders")
-    require('"ECG  "' in source,
-            "the popout must display an ECG-style urgency indicator")
-    require(source.count("fromWidgets") == 0,
-            "widget must not self-authorize privileged commands")
+    require("if seconds % cadence == 0 and timer.lastUrgencySecond ~= seconds then" in commands,
+            "urgency ticks must be de-duplicated across configuration callbacks")
+    require("timer.phase ~= \"work\" or seconds <= 0 or seconds > URGENCY_START" in commands,
+            "urgency ticks must be limited to active work-session urgency")
+    require(commands.count("omniwm.command(") == 1,
+            "only the widget-authorized skip command should be registered")
     command_lines = [line for line in commands.splitlines() if not line.lstrip().startswith("--")]
-    require(sum("fromWidgets = true" in line for line in command_lines) == 3,
-            "both notification commands and the urgency tick must explicitly allow widget calls")
+    require(sum("fromWidgets = true" in line for line in command_lines) == 1,
+            "only skip must explicitly allow widget calls")
     require(commands.count("omniwm.notify(") == 2,
             "both phase transitions must produce a macOS notification")
-    require("pomodoro-urgency-tick" in commands,
-            "the urgency tick must use a configuration command bridge")
     require("os.execute" not in commands,
             "configuration must use OmniWM's direct launch API, never a shell")
     require('omniwm.launch({ "/usr/bin/afplay", "/System/Library/Sounds/Tink.aiff" })' in commands,
             "urgency ticks must directly launch the macOS built-in Tink sound")
     require('omniwm.launch({ "/usr/bin/afplay", "/System/Library/Sounds/Glass.aiff" })' in commands,
             "work completion must directly launch the macOS built-in Glass alarm")
-    require(commands.count("omniwm.command(") == 3,
-            "only work completion, break completion, and urgency commands are registered")
     require("every 5 seconds from 5:00 through 1:01" in readme,
             "README must document the five-minute urgency cadence")
     require("every second from 1:00 to completion" in readme,
             "README must document the final-minute urgency cadence")
+    require("every-second controller" in readme,
+            "README must document that configuration owns automatic effects")
     require(INSTALLER.stat().st_mode & 0o111,
             "installer must be executable")
 
