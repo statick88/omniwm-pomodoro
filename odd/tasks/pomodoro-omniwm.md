@@ -52,3 +52,5 @@ L18. Implementación de S9-S10: los controles Work, Short y Long delegan a coman
 L19. el boton skyp no funciona
 L20. y los botones work short y long tampoco
 L21. tengo recet phase y reset all (diferencia)
+L22. Primera corrección de S11-S12: Skip, Work, Short y Long usaron cadenas de acción directas. La validación manual informó que seguían sin funcionar.
+L23. Diagnóstico: las cadenas de acción se resuelven como acciones de OmniShell; los comandos de configuración `fromWidgets` requieren `omniwm.invokeFlexCommand("<nombre exacto>")` dentro del manejador de clic. Se sustituyeron los cuatro manejadores y el widget volvió a cargar como `loaded` sin problemas de shell. Pendiente: verificación manual de los clics nativos.

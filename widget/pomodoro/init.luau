@@ -224,7 +224,9 @@ function popout(ctx)
                 radius = 9,
                 fill = "secondaryForeground",
                 cursor = "pointer",
-                onClick = "pomodoro-skip",
+                onClick = function(_clickCtx, _event)
+                    omniwm.invokeFlexCommand("pomodoro-skip")
+                end,
                 ui.text{ text = "Skip", style = "bold" },
             },
         },
@@ -263,7 +265,9 @@ function popout(ctx)
                 radius = 8,
                 fill = "accent",
                 cursor = "pointer",
-                onClick = "pomodoro-start-work",
+                onClick = function(_clickCtx, _event)
+                    omniwm.invokeFlexCommand("pomodoro-start-work")
+                end,
                 ui.text{ text = "Work", style = "bold", size = 11 },
             },
             ui.stack{
@@ -273,7 +277,9 @@ function popout(ctx)
                 radius = 8,
                 fill = "secondaryForeground",
                 cursor = "pointer",
-                onClick = "pomodoro-start-short-break",
+                onClick = function(_clickCtx, _event)
+                    omniwm.invokeFlexCommand("pomodoro-start-short-break")
+                end,
                 ui.text{ text = "Short", style = "bold", size = 11 },
             },
             ui.stack{
@@ -283,7 +289,9 @@ function popout(ctx)
                 radius = 8,
                 fill = "secondaryForeground",
                 cursor = "pointer",
-                onClick = "pomodoro-start-long-break",
+                onClick = function(_clickCtx, _event)
+                    omniwm.invokeFlexCommand("pomodoro-start-long-break")
+                end,
                 ui.text{ text = "Long", style = "bold", size = 11 },
             },
         },

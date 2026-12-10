@@ -38,7 +38,7 @@ def main() -> None:
         "function render(ctx)",
         "function popout(ctx)",
         "@self/vermilion-focus.png",
-        'onClick = "pomodoro-skip"',
+        'omniwm.invokeFlexCommand("pomodoro-skip")',
         "FINAL_MINUTE = 60",
     ):
         require(token in source, f"missing required widget integration: {token}")
@@ -48,7 +48,9 @@ def main() -> None:
     require("omniwm.after(" not in source,
             "the widget must never schedule automatic effects")
     require(source.count("omniwm.run(") == 0,
-            "widget commands must use direct click handlers, not OmniShell action dispatch")
+            "widget commands must not dispatch configuration commands as shell actions")
+    require(source.count("omniwm.invokeFlexCommand(") == 4,
+            "each configuration control must use the OmniShell Flex-command bridge")
     require('if seconds == 0 then\n            return' in source,
             "an expired session must remain owned by the configuration controller")
     for forbidden in (
@@ -73,8 +75,8 @@ def main() -> None:
     require('text = "Reset phase"' in source and 'text = "+5 min"' in source,
             "the phase controls must be exposed in the popup")
     for phase_command in ("pomodoro-skip", "pomodoro-start-work", "pomodoro-start-short-break", "pomodoro-start-long-break"):
-        require(f'onClick = "{phase_command}"' in source,
-                "each configuration command must be a direct widget click handler")
+        require(f'omniwm.invokeFlexCommand("{phase_command}")' in source,
+                "each configuration command must use the authorized Flex-command bridge")
     require('"FINAL FIVE MINUTES"' not in source,
             "the widget must not show a five-minute ECG visual")
 
