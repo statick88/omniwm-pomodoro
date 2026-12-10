@@ -62,6 +62,16 @@ def main() -> None:
                 f"automatic effect ownership must remain in configuration: {forbidden}")
     require('return timer.phase == "work" and timer.running and seconds > 0 and seconds <= FINAL_MINUTE' in source,
             "the visual pulse must be limited to the final minute of active work")
+    require('if phase == "longBreak" then\n        return "bed.double.fill"' in source,
+            "long breaks must have their own visual language")
+    require('return "LONG"' in source and 'return "BREAK"' in source,
+            "breaks must have a compact text emphasis in the bar")
+    require("local function resetPhase()" in source,
+            "the popup must offer a reset for only the active phase")
+    require("local function addFiveMinutes(now)" in source,
+            "the popup must offer a five-minute extension")
+    require('text = "Reset phase"' in source and 'text = "+5 min"' in source,
+            "the phase controls must be exposed in the popup")
     require('"FINAL FIVE MINUTES"' not in source,
             "the widget must not show a five-minute ECG visual")
 

@@ -7,7 +7,7 @@ A native [OmniShell](https://omniwm.app/omnishell/guides/first-widget/) Pomodoro
 ## Features
 
 - Standard Pomodoro cycle: **25-minute work**, **5-minute short break**, and a **15-minute long break after every four work sessions**.
-- Start, pause, skip, and reset controls.
+- Start, pause, skip, reset the active phase, reset all, and add five minutes controls.
 - Timer state saved through OmniShell durable storage, surviving widget reloads and OmniWM restarts.
 - Native macOS notifications at the end of a work session or break.
 - Progressive work-session urgency: a `Tink` tick every 5 seconds from 5:00 through 1:01; during the final minute it adds a visual pulse and ticks every second. A `Glass` alarm plays when work completes.
@@ -52,7 +52,9 @@ The configuration controller reads the widget’s `pomodoro.v1` durable state on
 | Click the bar timer | Open the control panel |
 | Start / Pause | Begin or pause the active phase |
 | Skip | End the active phase and move to the next one |
-| Reset timer | Return to a fresh 25-minute work session and retain the session count |
+| +5 min | Add five minutes to the active phase, whether running or paused |
+| Reset phase | Reset only the active work or break phase |
+| Reset all | Return to a fresh 25-minute work session and retain the session count |
 
 ## Development and diagnostics
 

@@ -64,8 +64,19 @@ end
 local function iconFor(phase)
     if phase == "work" then
         return "timer"
+    elseif phase == "longBreak" then
+        return "bed.double.fill"
     end
     return "cup.and.saucer.fill"
+end
+
+local function breakLabelFor(phase)
+    if phase == "longBreak" then
+        return "LONG"
+    elseif phase == "shortBreak" then
+        return "BREAK"
+    end
+    return ""
 end
 
 local function formatSeconds(seconds)
@@ -112,9 +123,28 @@ local function toggle(now)
     save(timer)
 end
 
-local function reset()
+local function resetPhase()
+    local timer = load()
+    timer.running = false
+    timer.endsAt = 0
+    timer.pausedRemaining = durationFor(timer.phase)
+    timer.lastUrgencySecond = nil
+    save(timer)
+end
+
+local function resetAll()
     local timer = defaultTimer()
     timer.sessions = load().sessions
+    save(timer)
+end
+
+local function addFiveMinutes(now)
+    local timer = load()
+    if timer.running then
+        timer.endsAt = math.max(now, timer.endsAt) + 5 * 60
+    else
+        timer.pausedRemaining = timer.pausedRemaining + 5 * 60
+    end
     save(timer)
 end
 
@@ -133,6 +163,7 @@ function render(ctx)
         cursor = "pointer",
         onClick = ui.popout,
         ui.symbol{ name = iconFor(timer.phase), color = "accent", size = 14 },
+        ui.text{ text = breakLabelFor(timer.phase), color = "accent", style = "bold", size = 10 },
         ui.text{ text = finalMinute and urgencyWave(seconds) or "", color = "accent", size = 10 },
         ui.text{ text = formatSeconds(seconds), style = "bold", reserve = "00:00" },
     }
@@ -200,15 +231,41 @@ function popout(ctx)
                 ui.text{ text = "Skip", style = "bold" },
             },
         },
+        ui.row{
+            gap = 8,
+            ui.stack{
+                key = "pomodoro-add-five-minutes",
+                w = 116,
+                h = 30,
+                radius = 8,
+                fill = "secondaryForeground",
+                cursor = "pointer",
+                onClick = function(clickCtx, _event)
+                    addFiveMinutes(clickCtx.data.seconds)
+                end,
+                ui.text{ text = "+5 min", style = "bold", size = 12 },
+            },
+            ui.stack{
+                key = "pomodoro-reset-phase",
+                w = 116,
+                h = 30,
+                radius = 8,
+                cursor = "pointer",
+                onClick = function(_clickCtx, _event)
+                    resetPhase()
+                end,
+                ui.text{ text = "Reset phase", color = "secondaryForeground", size = 12 },
+            },
+        },
         ui.stack{
-            key = "pomodoro-reset",
+            key = "pomodoro-reset-all",
             h = 30,
             radius = 8,
             cursor = "pointer",
             onClick = function(_clickCtx, _event)
-                reset()
+                resetAll()
             end,
-            ui.text{ text = "Reset timer", color = "secondaryForeground", size = 12 },
+            ui.text{ text = "Reset all", color = "secondaryForeground", size = 12 },
         },
     }
 end
