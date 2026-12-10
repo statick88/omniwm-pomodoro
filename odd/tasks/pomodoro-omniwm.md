@@ -17,7 +17,7 @@ S7. "los ultimos 5 min deben empezar con un tic, tic, tic y como un contador de 
 - T1 — S1,S4 — Research OmniShell widget APIs and define the widget architecture — evidence: OmniWM 0.9.0 API review complete
 - T2 — S1,S2,S4 — Implement timer state, controls, macOS notification bridge, and visual branding — commit: `28a020a`
 - T3 — S3 — Write installation documentation, validate, and publish to GitHub — commit: `c0eeea8`
-- T4 — S6,S7 — Add the progressive visual urgency and local sound bridge — commit: pending
+- T4 — S6,S7 — Add the progressive visual urgency and local sound bridge — commit: `0d1d967`
 - T5 — S5 — Replace the brand asset with the user-selected, attributed Flaticon asset — blocked: waiting for the user-downloaded source file
 
 ## Log
@@ -31,3 +31,4 @@ L6. Validación: `python3 tests/check_package.py`, `bash -n install.sh`, `git di
 L7. Publicación: repositorio público en `https://github.com/statick88/omniwm-pomodoro`, con la rama predeterminada `feature/omniwm-pomodoro`.
 L8. quiero un icono de color y llamativo, algo asi https://www.flaticon.com/free-icon/fruit_15625362?related_id=15625362, y empecemos con efectos, cuando estamos a 1 minuto de terminar los 25 min de trabajo debe empezar a resaltar, parpadear o algo por el estilo, y los ultimos 5 min deben empezar con un tic, tic, tic y como un contador de signos vitales, y finaliza con el sonido final
 L9. Decisión del usuario: usar el icono Fruit 15625362 de Flaticon con atribución, una vez que entregue el archivo descargado; aplicar cadencia progresiva: ECG desde 5:00, tic cada 5 s, tic cada segundo durante el último minuto y alarma final.
+L10. Validación: pruebas estructurales, instalador en sandbox y diagnóstico de OmniWM pasaron. Revisión nativa aprobada (lineage `review-adc682a5a32d2c36`); dejó una advertencia informativa sobre que las pruebas son inspecciones estructurales y no ejecutan los límites temporales de Luau.
